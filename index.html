@@ -439,14 +439,12 @@ body.lock .keeper{visibility:hidden}
 .steam i:nth-child(3){left:66%;animation-delay:2.8s}
 @keyframes steam{0%{opacity:0;transform:translateY(0) scale(.7)}25%{opacity:1}100%{opacity:0;transform:translateY(-140%) scale(1.5) translateX(10%)}}
 
-/* 訂單完成：店貓跳上木板、蓋章 */
+/* 訂單完成：店長鞠躬、蓋章 */
 .done{position:relative}
 .seal{position:absolute;top:-4px;right:0;z-index:2;display:grid;place-items:center;width:84px;height:84px;border:3px solid var(--wine);border-radius:50%;color:var(--wine);font:900 1rem/1.2 var(--serif);text-align:center;transform:rotate(-14deg);box-shadow:inset 0 0 0 3px var(--paper2),inset 0 0 0 4px var(--wine);animation:seal .5s cubic-bezier(.3,1.5,.5,1) .15s both}
 @keyframes seal{from{opacity:0;transform:rotate(-14deg) scale(2.4)}}
-.cat-stage{position:relative;height:130px;margin:4px 0 14px;overflow:hidden;border-radius:4px;background:radial-gradient(ellipse 60% 90% at 30% 100%,rgba(242,166,74,.35),transparent 70%),linear-gradient(#3B2617,#2A1B11)}
-.cat-stage::before{content:"";position:absolute;left:8%;bottom:34px;width:46%;height:12px;border-radius:2px;background:linear-gradient(#7A5232,#5A3A22);box-shadow:0 6px 10px -4px #000}
-.cat-stage.live::after{content:"本日訂單"}
-.cat-stage::after{content:"本日示範訂單";position:absolute;left:8%;bottom:10px;width:46%;text-align:center;font:400 .78rem/1.4 var(--hand);color:var(--muted)}
+.done-stage{display:grid;place-items:center;min-height:164px;margin:4px 0 14px;padding:10px;border-radius:4px;background:radial-gradient(ellipse at 50% 100%,rgba(242,166,74,.35),transparent 70%),linear-gradient(#3B2617,#2A1B11)}
+.done-stage img{display:block;width:min(44%,180px);height:144px;object-fit:contain}
 
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -1143,9 +1141,9 @@ async function submitCheckout(ev){
   justOrdered = name;
   $('coBody').innerHTML = `<div class="done" tabindex="-1" id="doneBox">
     <span class="seal" aria-hidden="true">${LIVE ? '訂單<br>成立' : '示範<br>完成'}</span>
-    <div class="cat-stage${LIVE ? ' live' : ''}" id="doneCat" aria-hidden="true"><div class="cat-layer"></div></div>
+    <div class="done-stage"><img src="assets/keeper-bow.png" alt="老闆鞠躬致謝"></div>
 
-    <h3>${LIVE ? '訂單已送出' : '示範訂單已建立'}</h3>
+    <h3>感謝訂購</h3>
     <p class="note" style="margin-bottom:14px">${LIVE ? `訂單已送給店家，編號 ${no}。本站不線上收款，付款方式由店家與你聯絡確認。` : `這是模擬訂單，沒有實際送出或收款。編號 ${no}`}</p>
     <ul class="sum">${doneSum}</ul>
     <p>取餐方式：${METHOD[mth]}${del ? '' : '　門市：' + esc(store)}</p>
@@ -1154,7 +1152,6 @@ async function submitCheckout(ev){
     <button class="btn btn-primary" type="button" id="doneClose" style="margin-top:18px">完成</button></div>`;
   cart = {}; persist(); renderCart();
   $('doneBox').focus();
-  runDoneCat();
 }
 function closeCheckout(){
   if ($('modal').hidden) return;
@@ -1538,18 +1535,6 @@ if ('IntersectionObserver' in window) {
   }, { threshold: 0.35 }).observe($('sceneStage'));
 }
 catReady.then(() => { if (!scenePlaying) sceneStill(); updateSceneBtn(); });
-
-/* 三、示範訂單完成：店貓跳上「本日訂單」木板 */
-function runDoneCat(){
-  const stage = $('doneCat'); if (!stage) return;
-  const layer = stage.querySelector('.cat-layer'), SW = stage.clientWidth, SH = stage.clientHeight;
-  const w = SW < 420 ? 92 : 112, cat = new ShopCat(layer, w);
-  const ledge = SH - 34 - 12 + 2, floor = SH - 6;
-  const nxL = SW * 0.08 + w * 0.04, nx0 = Math.min(SW - cat.body - 8, nxL + SW * 0.42);
-  cat.el.classList.add('enter'); cat.place(nx0, floor); cat.show('jump1');
-  requestAnimationFrame(() => cat.el.classList.remove('enter'));
-  catReady.then(() => cat.play([{ ms: 200, frames: ['jump1'] }, ...jumpSteps(nx0, floor, nxL, ledge, true)])).then(() => { if (cat.alive) cat.show('jump4'); });
-}
 
 // 首屏：每次載入播放一次。店貓幀圖載好就開始，不等外部字型與 CDN
 const fontsReady = Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 1500))]); // 字型換上後版面才穩定
